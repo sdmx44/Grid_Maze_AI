@@ -1,38 +1,29 @@
-#!/usr/bin/env python
 
-# dfs.py
+# dfs.py - Depth-First Search (finds *a* path, not necessarily the shortest)
 
-from maze import get_valid_neighbors
-
-
-def find_symbol(grid, target):
-    for r in range(len(grid)):
-        for c in range(len(grid[0])):
-            if grid[r][c] == target:
-                return (r, c)
-    return None
-
+from maze import get_valid_neighbors, find_symbol
 
 def dfs(grid, start, goal):
-
+    """Return (path, visited_count). path is None if no route exists."""
     if start is None or goal is None:
         return None, 0
 
-    if start == goal:
-        return [start], 1
-
     stack = [(start, [start])]
-    visited = {start}  # Set is more efficient O(1), Instead of list that uses O(n)
+    visited = set()
 
     while stack:
-        current, path = stack.pop()  # Take newest item (LIFO)
+        current, path = stack.pop()  # Newest item first (LIFO)
+
+        if current in visited:
+            continue
+        visited.add(current)  # Mark on expansion => true depth-first order
 
         if current == goal:
             return path, len(visited)
 
-        for nxt in get_valid_neighbors(grid, current):
+        # Reversed so the first neighbor is explored first
+        for nxt in reversed(get_valid_neighbors(grid, current)):
             if nxt not in visited:
-                visited.add(nxt)
                 stack.append((nxt, path + [nxt]))
 
     return None, len(visited)  # No path found
@@ -40,10 +31,10 @@ def dfs(grid, start, goal):
 
 if __name__ == "__main__":
     sample_grid = [
-            ["S", ".", "#", "."],
-            [".", ".", "#", "."],
-            ["#", ".", ".", "G"],
-        ]
+        ["S", ".", "#", "."],
+        [".", ".", "#", "."],
+        ["#", ".", ".", "G"],
+    ]
 
     start = find_symbol(sample_grid, "S")
     goal = find_symbol(sample_grid, "G")

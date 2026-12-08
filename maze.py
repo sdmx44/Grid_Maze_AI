@@ -1,6 +1,4 @@
-
-import random
-
+from random import random
 
 # Sample Mazes
 
@@ -22,7 +20,7 @@ SAMPLE_MAZES = [
         "description": "A maze requiring a more complex pathfinding route",
         "grid": [
             ['S', '#', '.', '.', '.', 'G'],
-            ['#', '.', '.', '.', '.', '.'],
+            ['.', '.', '.', '.', '.', '.'],
             ['#', '#', '.', '#', '.', '#'],
             ['#', '.', '.', '.', '#', '.'],
             ['#', '#', '#', '.', '#', '.'],
@@ -67,8 +65,8 @@ def get_valid_neighbors(grid, position):
     for dr, dc in directions:
         new_row, new_col = row + dr, col + dc
 
-        if 0 <= new_row < len(grid) and 0 <= new_col < len(grid[0]):
-            if grid[new_row][new_col] != '#':
+        if 0 <= new_row < len(grid) and 0 <= new_col < len(grid[0]) \
+        and grid[new_row][new_col] != '#':
                 neighbors.append((new_row, new_col))
 
     return neighbors
@@ -81,6 +79,14 @@ def get_position_name(grid, position):
         return grid[row][col]
 
     return '.'
+
+
+def find_symbol(grid, target):
+    for r, row in enumerate(grid):
+        for c, cell in enumerate(row):
+            if cell == target:
+                return (r, c)
+    return None
 
 
 def find_start_position(grid):
@@ -212,7 +218,7 @@ def create_random_maze(width=6, height=6, wall_density=0.3):
 
     grid = [
         [
-            '#' if random.random() < wall_density else '.'
+            '#' if random() < wall_density else '.'
             for _ in range(width)
         ]
         for _ in range(height)
@@ -255,4 +261,3 @@ if __name__ == "__main__":
 
     print("\n" + "=" * 60)
     print("All tests completed successfully!")
-
