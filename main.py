@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 # main.py - Runs BFS and DFS on every sample maze (plus a random one)
 
-import sys
-
 import maze as m
 from bfs import bfs
 from dfs import dfs
@@ -43,7 +41,7 @@ def print_summary(rows):
     print(f" {'Maze':<22}{'Algo':<6}{'Result':<10}{'Steps':<8}{'Visited'}")
     print("-" * 60)
     for maze_name, algo, result, steps, visited in rows:
-        print(f" {maze_name:<22}{algo:<6}{result:<10}{str(steps):<8}{visited}")  # noqa: RUF010
+        print(f" {maze_name:<22}{algo:<6}{result:<10}{steps!s:<8}{visited}")
     print("=" * 60)
 
 
@@ -59,4 +57,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

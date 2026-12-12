@@ -1,7 +1,7 @@
-
 # dfs.py - Depth-First Search (finds *a* path, not necessarily the shortest)
 
-from maze import get_valid_neighbors, find_symbol
+from maze import get_valid_neighbors
+
 
 def dfs(grid, start, goal):
     """Return (path, visited_count). path is None if no route exists."""
@@ -27,20 +27,3 @@ def dfs(grid, start, goal):
                 stack.append((nxt, path + [nxt]))
 
     return None, len(visited)  # No path found
-
-
-if __name__ == "__main__":
-    sample_grid = [
-        ["S", ".", "#", "."],
-        [".", ".", "#", "."],
-        ["#", ".", ".", "G"],
-    ]
-
-    start = find_symbol(sample_grid, "S")
-    goal = find_symbol(sample_grid, "G")
-    result, visited_count = dfs(sample_grid, start, goal)
-
-    print("Start:", start)
-    print("Goal:", goal)
-    print("Path:", result)
-    print("Visited cells:", visited_count)
