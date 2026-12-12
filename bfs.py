@@ -1,9 +1,8 @@
-
 # bfs.py - Breadth-First Search (finds the shortest path)
 
 from collections import deque
 
-from maze import get_valid_neighbors, find_symbol
+from maze import get_valid_neighbors
 
 
 def bfs(grid, start, goal):
@@ -29,20 +28,3 @@ def bfs(grid, start, goal):
                 queue.append((nxt, path + [nxt]))
 
     return None, len(visited)  # No path found
-
-
-if __name__ == "__main__":
-    sample_grid = [
-        ["S", ".", "#", "."],
-        [".", ".", "#", "."],
-        ["#", ".", ".", "G"],
-    ]
-
-    start = find_symbol(sample_grid, "S")
-    goal = find_symbol(sample_grid, "G")
-    result, visited_count = bfs(sample_grid, start, goal)
-
-    print("Start:", start)
-    print("Goal:", goal)
-    print("Shortest path:", result)
-    print("Visited cells:", visited_count)

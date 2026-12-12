@@ -65,46 +65,40 @@ def get_valid_neighbors(grid, position):
     for dr, dc in directions:
         new_row, new_col = row + dr, col + dc
 
-        if 0 <= new_row < len(grid) and 0 <= new_col < len(grid[0]) \
-        and grid[new_row][new_col] != '#':
-                neighbors.append((new_row, new_col))
+        if (
+            0 <= new_row < len(grid)
+            and 0 <= new_col < len(grid[0])
+            and grid[new_row][new_col] != '#'
+        ):
+            neighbors.append((new_row, new_col))
 
     return neighbors
 
 
-def get_position_name(grid, position):
-    row, col = position
-
-    if 0 <= row < len(grid) and 0 <= col < len(grid[0]):
-        return grid[row][col]
-
-    return '.'
-
-
 def find_symbol(grid, target):
-    for r, row in enumerate(grid):
-        for c, cell in enumerate(row):
+    for row_idx, row in enumerate(grid):
+        for col_idx, cell in enumerate(row):
             if cell == target:
-                return (r, c)
+                return (row_idx, col_idx)
     return None
 
 
 def find_start_position(grid):
-    for row_idx, row in enumerate(grid):
-        for col_idx, cell in enumerate(row):
-            if cell == 'S':
-                return (row_idx, col_idx)
+    position = find_symbol(grid, 'S')
 
-    raise ValueError("Start position (S) not found in grid")
+    if position is None:
+        raise ValueError("Start position (S) not found in grid")
+
+    return position
 
 
 def find_goal_position(grid):
-    for row_idx, row in enumerate(grid):
-        for col_idx, cell in enumerate(row):
-            if cell == 'G':
-                return (row_idx, col_idx)
+    position = find_symbol(grid, 'G')
 
-    raise ValueError("Goal position (G) not found in grid")
+    if position is None:
+        raise ValueError("Goal position (G) not found in grid")
+
+    return position
 
 
 def get_grid_dimensions(grid):
@@ -114,33 +108,7 @@ def get_grid_dimensions(grid):
     return 0, 0
 
 
-# GUI Functions
-
-def set_cell(grid, position, value):
-    row, col = position
-
-    if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
-        return False
-
-    if value not in ['#', '.', 'S', 'G']:
-        return False
-
-    if value in ['S', 'G']:
-        old_position = (
-            find_start_position(grid) if value == 'S'
-            else find_goal_position(grid)
-        )
-
-        old_row, old_col = old_position
-        grid[old_row][old_col] = '.'
-
-    grid[row][col] = value
-    return True
-
-
-def reset_grid(original_grid):
-    return [row[:] for row in original_grid]
-
+# Validation
 
 def validate_maze(grid):
     if not grid or not grid[0]:
@@ -170,17 +138,16 @@ def print_grid(grid, title="Maze"):
     print(f"{'=' * 50}")
 
     for row in grid:
-        print(" ".join(str(cell) for cell in row))
+        print(" ".join(row))
 
     print(f"{'=' * 50}\n")
 
 
-def print_grid_with_path(grid, path):
+def grid_with_path(grid, path):
+    """Return a copy of the grid with the path marked using '*'."""
     result_grid = [row[:] for row in grid]
 
-    for pos in path[1:-1]:
-        row, col = pos
-
+    for row, col in path[1:-1]:
         if 0 <= row < len(result_grid) and 0 <= col < len(result_grid[0]):
             result_grid[row][col] = '*'
 
@@ -201,7 +168,7 @@ def print_maze_solution(maze_info, path):
     print(f" Start Position (S): {start_pos}")
     print(f" Goal Position (G): {goal_pos}")
 
-    modified_grid = print_grid_with_path(maze_info["grid"], path)
+    modified_grid = grid_with_path(maze_info["grid"], path)
     print_grid(modified_grid, maze_info['name'])
 
     return modified_grid
@@ -230,34 +197,5 @@ def create_random_maze(width=6, height=6, wall_density=0.3):
     return {
         "name": f"Random Maze {width}x{height}",
         "description": f"Random maze with approximately {wall_density*100}% wall density",
-        "grid": grid,
-        "dimensions": (height, width)
+        "grid": grid
     }
-
-
-# Testing
-
-def test_maze(maze_info):
-    print(f"\nTesting {maze_info['name']}...")
-    print_grid(maze_info["grid"], maze_info['name'])
-
-    test_positions = [
-        find_start_position(maze_info["grid"]),
-        find_goal_position(maze_info["grid"]),
-        (2, 3) if len(maze_info["grid"]) > 2 and len(maze_info["grid"][0]) > 3 else None
-    ]
-
-    for pos in test_positions:
-        if pos is not None:
-            neighbors = get_valid_neighbors(maze_info["grid"], pos)
-            print(f"Neighbors of {pos}: {neighbors}")
-
-
-# Main
-
-if __name__ == "__main__":
-    for maze in SAMPLE_MAZES:
-        test_maze(maze)
-
-    print("\n" + "=" * 60)
-    print("All tests completed successfully!")
